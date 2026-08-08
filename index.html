@@ -774,6 +774,10 @@
       <button class="btn btn-primary" id="saveBtn">&#10003; Guardar</button>
     </div>
 
+    <div class="btn-row" id="saveAsCopyRow" style="grid-template-columns: 1fr; display: none;">
+      <button class="btn btn-secondary" id="saveAsCopyBtn">&#128203; Guardar como cópia</button>
+    </div>
+
     <div class="btn-row" style="grid-template-columns: 1fr;">
       <button class="btn btn-danger" id="clearBtn">&#10005; Limpar formulário</button>
     </div>
@@ -1249,7 +1253,14 @@
     refreshAllRatings();
     refreshAllBonus();
     updateScore();
+    updateSaveAsCopyVisibility();
     showScreen('form');
+  }
+
+  function updateSaveAsCopyVisibility() {
+    var row = el('saveAsCopyRow');
+    if (!row) return;
+    row.style.display = editingId ? '' : 'none';
   }
 
   function todayISO() {
@@ -1491,6 +1502,19 @@
     }
   }
 
+  function handleSaveAsCopy() {
+    if (!editingId) {
+      handleSave();
+      return;
+    }
+    showModal('Guardar como cópia', 'Vai criar uma nova avaliação com os dados atuais. O registo original mantém-se inalterado. Continuar?', function() {
+      editingId = null;
+      el('metaSemana').value = todayISO();
+      updateSaveAsCopyVisibility();
+      handleSave();
+    });
+  }
+
   /* ---------- GOOGLE SHEETS SYNC ---------- */
 
   function getScriptUrl() {
@@ -1676,7 +1700,7 @@
     lines.push('Exportado em ' + formatDate(todayISO()));
 
     var text = lines.join('\n');
-    var safeName = nome.replace(/[^a-zA-Z0-9\u00C0-\u017F\- ]/g, '').replace(/\s+/g, '_');
+    var safeName = nome.replace(/[^a-zA-Z0-9À-ſ\- ]/g, '').replace(/\s+/g, '_');
     var filename = 'Avaliacao_' + currentRole.title.replace(/ /g, '_') + '_' + safeName + '_' + semana + '.txt';
 
     downloadText(text, filename);
@@ -1825,6 +1849,7 @@
   });
 
   el('saveBtn').addEventListener('click', handleSave);
+  el('saveAsCopyBtn').addEventListener('click', handleSaveAsCopy);
   el('exportBtn').addEventListener('click', handleExport);
   el('clearBtn').addEventListener('click', handleClear);
 
